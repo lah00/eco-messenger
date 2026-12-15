@@ -383,16 +383,16 @@
             <button type="button" onclick="closeAdminModal()" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
           </div>
         </div>
-        <div id="admin-login-box" class="space-y-3">
+        <form id="admin-login-box" onsubmit="unlockAdminPanel(event)" class="space-y-3">
           <p id="admin-login-hint" class="text-xs text-zinc-400">
             Introduce la contraseña de administrador para acceder a usuarios, correos y nuevas funciones.
           </p>
-          <input id="admin-passcode-input" type="password" placeholder="Contraseña de administrador" class="h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white focus:border-red-600 focus:outline-none" />
+          <input id="admin-passcode-input" type="password" autocomplete="current-password" placeholder="Contraseña de administrador" class="h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white focus:border-red-600 focus:outline-none" />
           <div id="admin-error" class="hidden text-xs text-red-400"></div>
-          <button type="button" onclick="unlockAdminPanel()" class="min-h-[42px] w-full rounded-lg bg-red-600 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer">
+          <button type="submit" id="admin-unlock-btn" class="min-h-[42px] w-full rounded-lg bg-red-600 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer">
             Desbloquear panel
           </button>
-        </div>
+        </form>
         <div id="admin-controls-box" class="hidden space-y-4 text-xs">
           <div class="space-y-2">
             <div class="font-semibold text-white">Usuarios registrados y correos (<span id="admin-users-count">0</span>)</div>
@@ -421,6 +421,12 @@
             <input id="mod-name" type="text" placeholder="Nombre del botón (ej. Modo 10s)" class="h-9 w-full rounded-lg border border-zinc-800 bg-[#0A0A0C] px-3 text-white" />
             <input id="mod-text" type="text" placeholder="Texto de plantilla" class="h-9 w-full rounded-lg border border-zinc-800 bg-[#0A0A0C] px-3 text-white" />
             <button type="button" onclick="addCustomModule()" class="h-9 w-full rounded-lg bg-red-600 font-semibold text-white cursor-pointer">Agregar función</button>
+          </div>
+          <div id="admin-local-pass-box" class="space-y-2 rounded-xl border border-zinc-800 bg-black p-3">
+            <div class="font-semibold text-white">Actualizar contraseña de administrador local</div>
+            <input id="admin-new-passcode" type="password" placeholder="Nueva contraseña (mín. 4 caracteres)" class="h-9 w-full rounded-lg border border-zinc-800 bg-[#0A0A0C] px-3 text-white" />
+            <div id="admin-pass-msg" class="hidden text-[11px] text-emerald-400"></div>
+            <button type="button" onclick="updateLocalAdminPasscode()" class="h-9 w-full rounded-lg border border-zinc-700 bg-zinc-900 font-semibold text-white hover:bg-zinc-800 cursor-pointer">Guardar nueva contraseña</button>
           </div>
         </div>
       </div>
@@ -485,6 +491,7 @@
       let deferredPrompt = null;
       let networkIsOnline = navigator.onLine;
       let adminUnlocked = false;
+      let adminServerMode = false;
       const localBus = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('eco_p2p_local_bus') : null;
 
       let adminState = JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null') || {
@@ -803,8 +810,60 @@
         localStorage.setItem(OUTBOX_KEY, JSON.stringify(all));
       }
 
-      function enterApp(userRec) {
+      async function deliverPendingLocalOutboxFor(recipientHandle) {
+        const cleanRecipient = normalizeHandle(recipientHandle);
+        if (!cleanRecipient) return;
+        const allOutbox = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '{}');
+        const allChats = JSON.parse(localStorage.getItem(CHATS_KEY) || '{}');
+        let outboxChanged = false;
+        let chatsChanged = false;
+
+        for (const senderHandle of Object.keys(allOutbox)) {
+          const senderClean = normalizeHandle(senderHandle);
+          if (!senderClean || senderClean === cleanRecipient) continue;
+          const queue = allOutbox[senderHandle]?.[cleanRecipient];
+          if (!Array.isArray(queue) || queue.length === 0) continue;
+
+          if (!allChats[cleanRecipient]) allChats[cleanRecipient] = {};
+          if (!allChats[cleanRecipient][senderClean]) allChats[cleanRecipient][senderClean] = [];
+
+          for (const pkt of queue) {
+            let text = pkt.text || '';
+            if (pkt.encrypted) {
+              try { text = await decryptMsg(pkt.encrypted, cleanRecipient, senderClean); } catch { text = '[Cifrado]'; }
+            }
+            if (!allChats[cleanRecipient][senderClean].some((m) => m.id === pkt.id)) {
+              allChats[cleanRecipient][senderClean].push({
+                id: pkt.id || String(Date.now()),
+                from: senderClean,
+                text,
+                attachment: pkt.attachment || null,
+                expiresAt: pkt.ttl ? Date.now() + pkt.ttl * 1000 : null,
+                createdAt: Date.now()
+              });
+              chatsChanged = true;
+            }
+            const senderList = allChats[senderClean]?.[cleanRecipient];
+            if (Array.isArray(senderList)) {
+              senderList.forEach((m) => {
+                if (m.id === pkt.id && m.status !== 'delivered') {
+                  m.status = 'delivered';
+                  chatsChanged = true;
+                }
+              });
+            }
+          }
+          delete allOutbox[senderHandle][cleanRecipient];
+          outboxChanged = true;
+        }
+
+        if (chatsChanged) localStorage.setItem(CHATS_KEY, JSON.stringify(allChats));
+        if (outboxChanged) localStorage.setItem(OUTBOX_KEY, JSON.stringify(allOutbox));
+      }
+
+      async function enterApp(userRec) {
         currentUser = userRec;
+        await deliverPendingLocalOutboxFor(userRec.handle);
         pendingPeerQueue = loadOutbox();
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.remove('hidden');
@@ -861,7 +920,7 @@
         }
       }
 
-      async function handleIncomingPacket(fallbackSender, pkt) {
+      async function handleIncomingPacket(fallbackSender, pkt, sourceConn) {
         if (!currentUser || !pkt) return;
         const sender = normalizeHandle(pkt.from || fallbackSender);
         if (!sender || sender === currentUser.handle) return;
@@ -877,7 +936,7 @@
         }
 
         if (pkt.type === 'eco-hello') {
-          flushPeerQueue(sender);
+          flushPeerQueue(sender, true);
           if (activeContact === sender) {
             document.getElementById('active-chat-subtitle').textContent = 'Canal directo P2P · Conectado';
           }
@@ -897,10 +956,11 @@
           createdAt: Date.now()
         });
 
+        // Enviar confirmación de entrega (✓✓) directamente por el canal abierto
         const ackPkt = { type: 'eco-ack', id: pkt.id, from: currentUser.handle, to: sender };
-        const conn = peerConns[sender];
-        if (conn && conn.open) {
-          try { conn.send(ackPkt); } catch {}
+        const replyConn = (sourceConn && sourceConn.open) ? sourceConn : peerConns[sender];
+        if (replyConn && replyConn.open) {
+          try { replyConn.send(ackPkt); } catch {}
         }
         if (localBus) {
           localBus.postMessage(ackPkt);
@@ -912,11 +972,11 @@
           const pkt = ev.data;
           if (!currentUser || !pkt) return;
           if (pkt.to === '*' && pkt.from && pkt.from !== currentUser.handle) {
-            flushPeerQueue(normalizeHandle(pkt.from));
+            flushPeerQueue(normalizeHandle(pkt.from), true);
             return;
           }
           if (normalizeHandle(pkt.to) === currentUser.handle) {
-            handleIncomingPacket(pkt.from, pkt);
+            handleIncomingPacket(pkt.from, pkt, null);
           }
         };
       }
@@ -932,7 +992,7 @@
 
         const onOpen = () => {
           try { conn.send({ type: 'eco-hello', from: currentUser.handle }); } catch {}
-          flushPeerQueue(clean);
+          flushPeerQueue(clean, true);
           if (activeContact === clean) {
             document.getElementById('active-chat-subtitle').textContent = 'Canal directo P2P · Conectado';
           }
@@ -944,7 +1004,7 @@
           conn.on('open', onOpen);
         }
 
-        conn.on('data', (pkt) => handleIncomingPacket(clean, pkt));
+        conn.on('data', (pkt) => handleIncomingPacket(clean, pkt, conn));
 
         const cleanup = () => {
           if (peerConns[clean] === conn) delete peerConns[clean];
@@ -956,11 +1016,12 @@
         conn.on('error', cleanup);
       }
 
-      function flushPeerQueue(handle) {
+      function flushPeerQueue(handle, forceResend) {
         const clean = normalizeHandle(handle);
         const q = pendingPeerQueue[clean];
         if (!q || q.length === 0) return;
 
+        // Entrega instantánea si está en otra pestaña del mismo navegador
         if (localBus) {
           q.forEach((pkt) => {
             localBus.postMessage(Object.assign({}, pkt, { to: clean }));
@@ -969,15 +1030,29 @@
 
         const conn = peerConns[clean];
         if (!conn || !conn.open) return;
+        const nowTs = Date.now();
         const remaining = [];
         for (const pkt of q) {
-          try {
-            conn.send(pkt);
-            markMessageStatus(clean, pkt.id, 'sent');
-            remaining.push(pkt);
-          } catch {
-            remaining.push(pkt);
+          const shouldSend = forceResend || !pkt._sentAt || (nowTs - pkt._sentAt > 12000);
+          if (shouldSend) {
+            try {
+              const wirePkt = {
+                type: pkt.type,
+                id: pkt.id,
+                from: pkt.from,
+                encrypted: pkt.encrypted,
+                text: pkt.text,
+                attachment: pkt.attachment,
+                ttl: pkt.ttl
+              };
+              conn.send(wirePkt);
+              pkt._sentAt = nowTs;
+              markMessageStatus(clean, pkt.id, 'sent');
+            } catch {
+              // Se mantiene en cola para reintentar
+            }
           }
+          remaining.push(pkt); // Se retiene hasta recibir eco-ack
         }
         pendingPeerQueue[clean] = remaining;
         saveOutbox();
@@ -992,20 +1067,42 @@
         targets.forEach((target) => {
           const existing = peerConns[target];
           if (existing && existing.open) {
-            flushPeerQueue(target);
-          } else {
+            flushPeerQueue(target, false);
+          } else if (!peerConnectPromises[target]) {
             ensurePeerConnection(target);
           }
         });
-      }, 4500);
+      }, 6000);
 
-      function ensurePeerConnection(handle) {
+      function waitForPeerReady(timeoutMs) {
+        if (peerReady && peer && !peer.destroyed) return Promise.resolve(true);
+        if (!peer || peer.destroyed) return Promise.resolve(false);
+        return new Promise((resolve) => {
+          let done = false;
+          const finish = (ok) => {
+            if (done) return;
+            done = true;
+            resolve(ok);
+          };
+          const t = setTimeout(() => finish(peerReady), timeoutMs || 5000);
+          peer.once('open', () => {
+            clearTimeout(t);
+            finish(true);
+          });
+        });
+      }
+
+      async function ensurePeerConnection(handle) {
         const clean = normalizeHandle(handle);
-        if (!peer || !peerReady || !clean || clean === 'boveda' || clean === currentUser?.handle) {
-          return Promise.resolve(null);
+        if (!peer || peer.destroyed || !clean || clean === 'boveda' || clean === currentUser?.handle) {
+          return null;
+        }
+        if (!peerReady) {
+          const ready = await waitForPeerReady(5000);
+          if (!ready) return null;
         }
         const existing = peerConns[clean];
-        if (existing && existing.open) return Promise.resolve(existing);
+        if (existing && existing.open) return existing;
         if (peerConnectPromises[clean]) return peerConnectPromises[clean];
 
         const promise = new Promise((resolve) => {
@@ -1019,7 +1116,7 @@
 
           let conn;
           try {
-            conn = peer.connect('eco-p2p-' + clean, { reliable: true, serialization: 'json' });
+            conn = peer.connect('eco-p2p-' + clean, { reliable: true });
           } catch {
             return finish(null);
           }
@@ -1029,11 +1126,14 @@
 
           const timer = setTimeout(() => {
             if (!conn.open) {
-              try { conn.close(); } catch {}
-              if (peerConns[clean] === conn) delete peerConns[clean];
+              const iceState = conn.peerConnection && conn.peerConnection.iceConnectionState;
+              if (iceState !== 'checking' && iceState !== 'connected') {
+                try { conn.close(); } catch {}
+                if (peerConns[clean] === conn) delete peerConns[clean];
+              }
               finish(null);
             }
-          }, 4000);
+          }, 15000);
 
           conn.once('open', () => {
             clearTimeout(timer);
@@ -1065,10 +1165,13 @@
           debug: 0,
           pingInterval: 5000,
           config: {
+            iceCandidatePoolSize: 4,
             iceServers: [
               { urls: 'stun:stun.l.google.com:19302' },
               { urls: 'stun:stun1.l.google.com:19302' },
               { urls: 'stun:stun2.l.google.com:19302' },
+              { urls: 'stun:stun3.l.google.com:19302' },
+              { urls: 'stun:stun4.l.google.com:19302' },
               { urls: 'stun:global.stun.twilio.com:3478' }
             ]
           }
@@ -1279,7 +1382,7 @@
 
           const conn = await ensurePeerConnection(target);
           if (conn && conn.open) {
-            flushPeerQueue(target);
+            flushPeerQueue(target, true);
             if (activeContact === target) {
               document.getElementById('active-chat-subtitle').textContent = 'Canal directo P2P · Conectado';
             }
@@ -1424,18 +1527,38 @@
         a.click();
       }
 
+      function refreshAdminLoginHint() {
+        const hint = document.getElementById('admin-login-hint');
+        if (!hint) return;
+        hint.textContent = adminState.passcodeHash
+          ? 'Introduce la contraseña de administrador para acceder a usuarios, correos y nuevas funciones.'
+          : 'Introduce la contraseña de administrador (si usas modo local sin servidor, la primera clave de 4+ caracteres quedará configurada como clave de acceso).';
+      }
+
       function openAdminModal() {
+        const err = document.getElementById('admin-error');
+        if (err) err.classList.add('hidden');
+        const msg = document.getElementById('admin-pass-msg');
+        if (msg) msg.classList.add('hidden');
+        refreshAdminLoginHint();
         document.getElementById('admin-modal').classList.remove('hidden');
+        if (!adminUnlocked) {
+          setTimeout(() => document.getElementById('admin-passcode-input')?.focus(), 50);
+        }
       }
       function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
 
       function lockAdminPanel() {
         adminUnlocked = false;
+        adminServerMode = false;
         document.getElementById('admin-passcode-input').value = '';
+        const err = document.getElementById('admin-error');
+        if (err) err.classList.add('hidden');
         document.getElementById('admin-controls-box').classList.add('hidden');
         document.getElementById('admin-lock-btn').classList.add('hidden');
         document.getElementById('admin-login-box').classList.remove('hidden');
         document.getElementById('admin-users-list').innerHTML = '';
+        refreshAdminLoginHint();
       }
 
       function renderAdminUsers() {
@@ -1467,12 +1590,15 @@
         });
       }
 
-      function openAdminControls() {
+      function openAdminControls(fromServer) {
         adminUnlocked = true;
+        adminServerMode = Boolean(fromServer);
         document.getElementById('admin-passcode-input').value = '';
         document.getElementById('admin-login-box').classList.add('hidden');
         document.getElementById('admin-controls-box').classList.remove('hidden');
         document.getElementById('admin-lock-btn').classList.remove('hidden');
+        const localPassBox = document.getElementById('admin-local-pass-box');
+        if (localPassBox) localPassBox.classList.toggle('hidden', adminServerMode);
         renderAdminUsers();
         document.getElementById('flag-ephemeral').checked = adminState.features.ephemeral;
         document.getElementById('flag-calls').checked = adminState.features.calls;
@@ -1480,56 +1606,95 @@
         document.getElementById('flag-files').checked = adminState.features.files;
       }
 
-      async function unlockAdminPanel() {
+      async function updateLocalAdminPasscode() {
+        if (!adminUnlocked || adminServerMode) return;
+        const input = document.getElementById('admin-new-passcode');
+        const msg = document.getElementById('admin-pass-msg');
+        const nextVal = (input.value || '').trim();
+        msg.classList.remove('hidden', 'text-red-400', 'text-emerald-400');
+        if (nextVal.length < 4) {
+          msg.classList.add('text-red-400');
+          msg.textContent = 'La nueva contraseña debe tener al menos 4 caracteres.';
+          return;
+        }
+        adminState.passcodeHash = await sha256('eco-admin:' + nextVal);
+        localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
+        input.value = '';
+        msg.classList.add('text-emerald-400');
+        msg.textContent = 'Contraseña de administrador local actualizada.';
+      }
+
+      async function unlockAdminPanel(e) {
+        if (e && e.preventDefault) e.preventDefault();
         const err = document.getElementById('admin-error');
+        const btn = document.getElementById('admin-unlock-btn');
         err.classList.add('hidden');
         const val = document.getElementById('admin-passcode-input').value.trim();
-        if (val.length < 4) return;
-
-        const netlifyRes = await fetch('/.netlify/functions/admin-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ passcode: val })
-        }).catch(() => null);
-
-        if (netlifyRes && netlifyRes.status !== 404) {
-          const data = await netlifyRes.json().catch(() => ({}));
-          if (!netlifyRes.ok || !data.authorized) {
-            err.textContent = data.error || 'Contraseña de administrador incorrecta.';
-            err.classList.remove('hidden');
-            return;
-          }
-          return openAdminControls();
-        }
-
-        const apiRes = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ passcode: val })
-        }).catch(() => null);
-
-        if (apiRes && apiRes.status !== 404) {
-          const data = await apiRes.json().catch(() => ({}));
-          if (!apiRes.ok || !data.token) {
-            err.textContent = data.error || 'Contraseña de administrador incorrecta.';
-            err.classList.remove('hidden');
-            return;
-          }
-          return openAdminControls();
-        }
-
-        const h = await sha256('eco-admin:' + val);
-        if (!adminState.passcodeHash) {
-          adminState.passcodeHash = h;
-          localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
-          return openAdminControls();
-        }
-        if (adminState.passcodeHash !== h) {
-          err.textContent = 'Contraseña de administrador incorrecta.';
+        if (val.length < 4) {
+          err.textContent = 'Introduce al menos 4 caracteres.';
           err.classList.remove('hidden');
           return;
         }
-        return openAdminControls();
+
+        if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+        try {
+          // 1. Verificar con función de Netlify solo si responde JSON real y tiene ADMIN_PASSCODE configurado
+          const netlifyRes = await fetch('/.netlify/functions/admin-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ passcode: val })
+          }).catch(() => null);
+
+          const netlifyIsJson = Boolean(netlifyRes && (netlifyRes.headers.get('content-type') || '').toLowerCase().includes('application/json'));
+          if (netlifyRes && netlifyIsJson && netlifyRes.status !== 404 && netlifyRes.status !== 503) {
+            const data = await netlifyRes.json().catch(() => ({}));
+            if (!netlifyRes.ok || !data.authorized) {
+              err.textContent = data.error || 'Contraseña de administrador incorrecta.';
+              err.classList.remove('hidden');
+              return;
+            }
+            return openAdminControls(true);
+          }
+
+          // 2. Verificar con backend Express (/api/admin/login) solo si responde JSON real (evita redirección HTML de SPA)
+          const apiRes = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ passcode: val })
+          }).catch(() => null);
+
+          const apiIsJson = Boolean(apiRes && (apiRes.headers.get('content-type') || '').toLowerCase().includes('application/json'));
+          if (apiRes && apiIsJson && apiRes.status !== 404 && apiRes.status !== 503) {
+            const data = await apiRes.json().catch(() => ({}));
+            if (!apiRes.ok || !data.token) {
+              err.textContent = data.error || 'Contraseña de administrador incorrecta.';
+              err.classList.remove('hidden');
+              return;
+            }
+            return openAdminControls(true);
+          }
+
+          // 3. Modo estático/local sin backend activo: reclama o verifica hash en este navegador
+          const h = await sha256('eco-admin:' + val);
+          const legacyH = await sha256('admin:' + val);
+          if (!adminState.passcodeHash) {
+            adminState.passcodeHash = h;
+            localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
+            return openAdminControls(false);
+          }
+          if (adminState.passcodeHash !== h && adminState.passcodeHash !== legacyH) {
+            err.textContent = 'Contraseña de administrador incorrecta.';
+            err.classList.remove('hidden');
+            return;
+          }
+          if (adminState.passcodeHash === legacyH) {
+            adminState.passcodeHash = h;
+            localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
+          }
+          return openAdminControls(false);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Desbloquear panel'; }
+        }
       }
 
       function saveFeatureFlags() {
@@ -1626,7 +1791,15 @@
         try {
           const ctrl = new AbortController();
           const t = setTimeout(() => ctrl.abort(), 4500);
-          await fetch('https://0.peerjs.com', { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+          const pingUrl = window.location.protocol.startsWith('http')
+            ? (window.location.pathname || '/') + '?ping=' + Date.now()
+            : 'https://0.peerjs.com';
+          await fetch(pingUrl, {
+            method: window.location.protocol.startsWith('http') ? 'HEAD' : 'GET',
+            mode: window.location.protocol.startsWith('http') ? 'same-origin' : 'no-cors',
+            cache: 'no-store',
+            signal: ctrl.signal
+          });
           clearTimeout(t);
           const ok = navigator.onLine;
           setNetworkBlocked(!ok);
