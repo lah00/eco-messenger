@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>Eco</string>
+      <key>PayloadDescription</key>
+      <string>Acceso directo WebClip de Eco Mensajería Privada</string>
+      <key>PayloadDisplayName</key>
+      <string>Eco WebClip</string>
+      <key>PayloadIdentifier</key>
+      <string>app.eco.messenger.webclip</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>E6C8F4B1-7D2A-4F8C-9E3A-100000000002</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>Precomposed</key>
+      <true/>
+      <key>URL</key>
+      <string>https://eco-messenger.netlify.app</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Instala Eco en la pantalla de inicio de iOS sin Xcode.</string>
+  <key>PayloadDisplayName</key>
+  <string>Eco — Mensajería Privada</string>
+  <key>PayloadIdentifier</key>
+  <string>app.eco.messenger.profile</string>
+  <key>PayloadOrganization</key>
+  <string>Eco</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>E6C8F4B1-7D2A-4F8C-9E3A-100000000001</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>
