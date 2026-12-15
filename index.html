@@ -70,8 +70,8 @@
       <header class="w-full border-b border-zinc-900 bg-black/95 backdrop-blur-md sticky top-0 z-30">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
           <a href="#top" class="flex items-center whitespace-nowrap shrink-0" aria-label="Eco Inicio">
-            <img src="/icons/logo-eco.jpg" alt="Eco" class="h-[34px] w-auto object-contain select-none" onerror="this.style.display='none';document.getElementById('header-logo-fallback').classList.remove('hidden');" />
-            <span id="header-logo-fallback" class="hidden inline-flex items-center gap-2 font-display text-lg font-bold text-white">
+            <img src="/icons/logo-eco.jpg" alt="Eco" class="h-[34px] w-auto object-contain select-none" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+            <span class="hidden inline-flex items-center gap-2 font-display text-lg font-bold text-white">
               <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#D41B2C] text-white">e</span>
               <span>ECO</span>
             </span>
@@ -117,7 +117,7 @@
                 <div id="identidad">
                   <div class="text-sm font-semibold text-white">Identidad por @usuario</div>
                   <p class="mt-1.5 text-sm text-zinc-400">
-                    Crea tu cuenta sin número telefónico y vincula un correo privado para recuperar tu contraseña cuando lo necesites.
+                    Crea tu cuenta sin número telefónico, recibe una clave de recuperación automática y vincula un correo privado.
                   </p>
                 </div>
                 <div id="seguridad">
@@ -141,48 +141,78 @@
 
           <section class="lg:col-span-5 flex flex-col justify-center">
             <div class="rounded-2xl border border-zinc-800 bg-[#0A0A0C] p-6 sm:p-8">
-              <div class="grid grid-cols-3 gap-1 rounded-lg bg-black p-1 border border-zinc-900">
-                <button type="button" id="tab-login" onclick="setAuthTab('login')" class="min-h-[40px] rounded-md px-2 py-1.5 text-xs font-medium bg-red-600 text-white cursor-pointer">Iniciar sesión</button>
-                <button type="button" id="tab-register" onclick="setAuthTab('register')" class="min-h-[40px] rounded-md px-2 py-1.5 text-xs font-medium text-zinc-400 hover:text-white cursor-pointer">Crear cuenta</button>
-                <button type="button" id="tab-recover" onclick="setAuthTab('recover')" class="min-h-[40px] rounded-md px-2 py-1.5 text-xs font-medium text-zinc-400 hover:text-white cursor-pointer">Recuperar</button>
-              </div>
-
-              <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="mt-6 space-y-4">
-                <div id="wrap-handle">
-                  <label for="eco-handle" class="block text-xs font-medium text-zinc-400">Nombre de usuario</label>
-                  <div class="mt-1.5 flex items-center rounded-lg border border-zinc-800 bg-black px-3 focus-within:border-red-600">
-                    <span class="font-mono text-sm text-red-500">@</span>
-                    <input id="eco-handle" type="text" required autocomplete="username" placeholder="tu_usuario" class="h-11 w-full bg-transparent pl-1.5 font-mono text-sm text-white placeholder-zinc-600 focus:outline-none" />
-                  </div>
+              <div id="recovery-reveal-card" class="hidden space-y-4">
+                <div class="text-sm font-semibold text-red-500">Clave de recuperación automática</div>
+                <h2 id="reveal-title" class="text-xl font-bold text-white">Cuenta creada con éxito</h2>
+                <p id="reveal-desc" class="text-sm text-zinc-400">
+                  Eco generó automáticamente esta clave única para que puedas recuperar tu cuenta en cualquier momento.
+                </p>
+                <div class="rounded-xl border border-red-900/50 bg-black p-4">
+                  <div class="text-xs text-zinc-400">Guarda tu clave automática</div>
+                  <div id="reveal-key-value" class="mt-2 font-mono text-sm font-semibold tracking-wider text-white break-all select-all"></div>
                 </div>
-
-                <div id="wrap-display" class="hidden">
-                  <label for="eco-display" class="block text-xs font-medium text-zinc-400">Nombre visible (opcional)</label>
-                  <input id="eco-display" type="text" placeholder="Alias público" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
-                </div>
-
-                <div id="wrap-email" class="hidden">
-                  <label id="email-label" for="eco-email" class="block text-xs font-medium text-zinc-400">Correo de recuperación</label>
-                  <input id="eco-email" type="email" autocomplete="email" placeholder="tu@correo.com" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
-                </div>
-
-                <div id="wrap-code" class="hidden">
-                  <label for="eco-code" class="block text-xs font-medium text-zinc-400">Código de 6 dígitos enviado al correo</label>
-                  <input id="eco-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 font-mono text-sm tracking-widest text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
-                </div>
-
-                <div id="wrap-password">
-                  <label id="password-label" for="eco-pass" class="block text-xs font-medium text-zinc-400">Contraseña</label>
-                  <input id="eco-pass" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
-                </div>
-
-                <div id="auth-notice" class="hidden rounded-lg border border-zinc-800 bg-black px-3 py-2.5 text-xs text-zinc-200"></div>
-                <div id="auth-error" role="alert" class="hidden rounded-lg border border-red-900/70 bg-red-950/40 px-3 py-2.5 text-xs text-red-300"></div>
-
-                <button id="auth-submit" type="submit" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-500 cursor-pointer">
+                <button type="button" id="copy-reveal-btn" onclick="copyGeneratedKey()" class="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm font-medium text-zinc-200 hover:border-zinc-700 hover:text-white cursor-pointer">
+                  Copiar clave automática
+                </button>
+                <button type="button" onclick="continueAfterReveal()" class="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer">
                   Entrar a Eco
                 </button>
-              </form>
+              </div>
+
+              <div id="auth-main-card">
+                <div class="grid grid-cols-3 gap-1 rounded-lg bg-black p-1 border border-zinc-900">
+                  <button type="button" id="tab-login" onclick="setAuthTab('login')" class="min-h-[40px] rounded-md px-2 py-1.5 text-xs font-medium bg-red-600 text-white cursor-pointer">Iniciar sesión</button>
+                  <button type="button" id="tab-register" onclick="setAuthTab('register')" class="min-h-[40px] rounded-md px-2 py-1.5 text-xs font-medium text-zinc-400 hover:text-white cursor-pointer">Crear cuenta</button>
+                  <button type="button" id="tab-recover" onclick="setAuthTab('recover')" class="min-h-[40px] rounded-md px-2 py-1.5 text-xs font-medium text-zinc-400 hover:text-white cursor-pointer">Recuperar</button>
+                </div>
+
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="mt-6 space-y-4">
+                  <div id="wrap-recover-mode" class="hidden grid grid-cols-2 gap-1 rounded-lg bg-black p-1 border border-zinc-900">
+                    <button type="button" id="rmode-key" onclick="setRecoverMode('key')" class="min-h-[36px] rounded-md px-2 py-1 text-xs font-medium bg-zinc-800 text-white cursor-pointer">Clave automática</button>
+                    <button type="button" id="rmode-email" onclick="setRecoverMode('email')" class="min-h-[36px] rounded-md px-2 py-1 text-xs font-medium text-zinc-400 hover:text-white cursor-pointer">Por correo</button>
+                  </div>
+
+                  <div id="wrap-handle">
+                    <label for="eco-handle" class="block text-xs font-medium text-zinc-400">Nombre de usuario</label>
+                    <div class="mt-1.5 flex items-center rounded-lg border border-zinc-800 bg-black px-3 focus-within:border-red-600">
+                      <span class="font-mono text-sm text-red-500">@</span>
+                      <input id="eco-handle" type="text" required autocomplete="username" placeholder="tu_usuario" class="h-11 w-full bg-transparent pl-1.5 font-mono text-sm text-white placeholder-zinc-600 focus:outline-none" />
+                    </div>
+                  </div>
+
+                  <div id="wrap-display" class="hidden">
+                    <label for="eco-display" class="block text-xs font-medium text-zinc-400">Nombre visible (opcional)</label>
+                    <input id="eco-display" type="text" placeholder="Alias público" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
+                  </div>
+
+                  <div id="wrap-email" class="hidden">
+                    <label id="email-label" for="eco-email" class="block text-xs font-medium text-zinc-400">Correo de recuperación</label>
+                    <input id="eco-email" type="email" autocomplete="email" placeholder="tu@correo.com" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
+                  </div>
+
+                  <div id="wrap-recovery-key" class="hidden">
+                    <label for="eco-recovery-key" class="block text-xs font-medium text-zinc-400">Clave de recuperación automática</label>
+                    <input id="eco-recovery-key" type="text" autocomplete="off" placeholder="ECO-XXXX-XXXX-XXXX" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 font-mono text-sm uppercase tracking-wider text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
+                  </div>
+
+                  <div id="wrap-code" class="hidden">
+                    <label for="eco-code" class="block text-xs font-medium text-zinc-400">Código de 6 dígitos enviado al correo</label>
+                    <input id="eco-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 font-mono text-sm tracking-widest text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
+                  </div>
+
+                  <div id="wrap-password">
+                    <label id="password-label" for="eco-pass" class="block text-xs font-medium text-zinc-400">Contraseña</label>
+                    <input id="eco-pass" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="mt-1.5 h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none" />
+                  </div>
+
+                  <div id="auth-notice" class="hidden rounded-lg border border-zinc-800 bg-black px-3 py-2.5 text-xs text-zinc-200"></div>
+                  <div id="auth-error" role="alert" class="hidden rounded-lg border border-red-900/70 bg-red-950/40 px-3 py-2.5 text-xs text-red-300"></div>
+
+                  <button id="auth-submit" type="submit" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-500 cursor-pointer">
+                    Entrar a Eco
+                  </button>
+                </form>
+              </div>
             </div>
           </section>
         </div>
@@ -193,7 +223,13 @@
     <div id="app-screen" class="hidden flex h-screen w-full overflow-hidden bg-black text-zinc-100">
       <aside id="sidebar-pane" class="flex w-full shrink-0 flex-col border-r border-zinc-900 bg-black md:w-80 lg:w-96">
         <div class="flex items-center justify-between gap-3 border-b border-zinc-900 px-4 py-3.5">
-          <img src="/icons/logo-eco.jpg" alt="Eco" class="h-[30px] w-auto object-contain select-none" />
+          <div class="flex items-center">
+            <img src="/icons/logo-eco.jpg" alt="Eco" class="h-[30px] w-auto object-contain select-none" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+            <span class="hidden inline-flex items-center gap-2 font-display text-base font-bold text-white">
+              <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#D41B2C] text-white">e</span>
+              <span>ECO</span>
+            </span>
+          </div>
           <div class="flex items-center gap-1 shrink-0 text-xs">
             <button type="button" onclick="lockManualShield()" title="Bloquear pantalla" class="h-9 px-2.5 rounded-lg text-zinc-400 hover:bg-zinc-900 hover:text-white cursor-pointer">Escudo</button>
             <button type="button" onclick="openInstallModal()" title="Instalar App" class="h-9 px-2.5 rounded-lg text-zinc-400 hover:bg-zinc-900 hover:text-white cursor-pointer">App</button>
@@ -205,7 +241,11 @@
         <div class="flex items-center justify-between gap-3 border-b border-zinc-900 px-4 py-3">
           <div class="min-w-0">
             <div id="user-display-name" class="truncate text-sm font-semibold text-white"></div>
-            <div id="user-handle-label" class="truncate font-mono text-xs text-zinc-400"></div>
+            <div class="mt-0.5 flex items-center gap-2">
+              <span id="user-handle-label" class="truncate font-mono text-xs text-zinc-400"></span>
+              <button type="button" id="copy-handle-btn" onclick="copyMyHandle()" class="rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:border-red-600/60 hover:text-white cursor-pointer">Copiar</button>
+            </div>
+            <div id="peer-self-status" class="mt-0.5 font-mono text-[10px] text-zinc-500">Conectando red P2P...</div>
           </div>
           <button type="button" onclick="openNewChatModal()" class="inline-flex min-h-[38px] items-center rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-500 whitespace-nowrap shrink-0 cursor-pointer">
             Nuevo chat
@@ -218,17 +258,18 @@
 
       <main id="chat-pane" class="hidden md:flex flex-1 flex-col bg-[#050507] min-w-0">
         <div id="empty-chat" class="flex flex-1 flex-col items-center justify-center px-6 text-center">
-          <img src="/icons/logo-eco.jpg" alt="Eco" class="mb-6 h-14 w-auto object-contain" />
+          <img src="/icons/logo-eco.jpg" alt="Eco" class="mb-6 h-14 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+          <div class="hidden mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D41B2C] font-display text-2xl font-bold text-white">e</div>
           <h2 class="font-display text-xl font-bold text-white">Mensajería privada sin número de teléfono</h2>
           <p class="mt-2 max-w-md text-sm text-zinc-400">
-            Selecciona una conversación o inicia un chat directo con cualquier @usuario de Eco.
+            Selecciona una conversación o pega el @usuario copiado de tu contacto para escribirle directamente.
           </p>
           <button type="button" onclick="openNewChatModal()" class="mt-6 min-h-[44px] rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer">
             Iniciar conversación
           </button>
         </div>
 
-        <div id="active-chat" class="hidden flex-1 flex flex-col min-h-0">
+        <div id="active-chat" class="hidden flex-1 flex-col min-h-0">
           <header class="flex items-center justify-between gap-4 border-b border-zinc-900 bg-black px-4 py-3 sm:px-6">
             <div class="flex items-center gap-3 min-w-0">
               <button type="button" onclick="closeMobileChat()" class="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-900 hover:text-white md:hidden cursor-pointer">←</button>
@@ -277,9 +318,13 @@
       <div class="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#0A0A0C] p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-zinc-900 pb-3">
           <h2 class="text-base font-bold text-white">Nueva conversación</h2>
-          <button type="button" onclick="closeNewChatModal()" class="text-zinc-400 hover:text-white">✕</button>
+          <button type="button" onclick="closeNewChatModal()" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
         </div>
-        <input id="new-chat-handle" type="text" placeholder="Escribe el @usuario de tu contacto..." class="h-10 w-full rounded-lg border border-zinc-800 bg-black px-3 font-mono text-sm text-white placeholder-zinc-500 focus:border-red-600 focus:outline-none" />
+        <p class="text-xs text-zinc-400">
+          Pega el <span class="font-mono text-white">@usuario</span> exacto de la otra persona. Cuando ambos estén conectados a Wi-Fi o datos móviles, los mensajes llegan cifrados de extremo a extremo.
+        </p>
+        <input id="new-chat-handle" type="text" placeholder="Pega o escribe el @usuario..." class="h-10 w-full rounded-lg border border-zinc-800 bg-black px-3 font-mono text-sm text-white placeholder-zinc-500 focus:border-red-600 focus:outline-none" />
+        <div id="new-chat-error" class="hidden text-xs text-red-400"></div>
         <button type="button" onclick="createChatFromModal()" class="flex min-h-[42px] w-full items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer">
           Abrir chat P2P
         </button>
@@ -308,7 +353,7 @@
       <div class="w-full max-w-xl rounded-2xl border border-zinc-800 bg-[#0A0A0C] p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-zinc-900 pb-4">
           <h2 class="text-lg font-bold text-white">Instalar Eco en Android y iPhone</h2>
-          <button type="button" onclick="closeInstallModal()" class="text-zinc-400 hover:text-white">✕</button>
+          <button type="button" onclick="closeInstallModal()" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
         </div>
         <p class="text-xs text-zinc-400">
           Instala Eco como app nativa PWA, genera tu APK firmado con PWABuilder o descarga el perfil directo de iPhone.
@@ -330,13 +375,18 @@
 
     <!-- MODAL ADMINISTRACIÓN -->
     <div id="admin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-      <div class="w-full max-w-lg rounded-2xl border border-zinc-800 bg-[#0A0A0C] p-6 space-y-4">
+      <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto eco-scroll rounded-2xl border border-zinc-800 bg-[#0A0A0C] p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-zinc-900 pb-3">
           <h2 class="text-lg font-bold text-white">Panel de Administración</h2>
-          <button type="button" onclick="closeAdminModal()" class="text-zinc-400 hover:text-white">✕</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="admin-lock-btn" onclick="lockAdminPanel()" class="hidden rounded-lg border border-zinc-800 bg-black px-2.5 py-1 text-xs text-zinc-300 hover:text-white cursor-pointer">Bloquear</button>
+            <button type="button" onclick="closeAdminModal()" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+          </div>
         </div>
         <div id="admin-login-box" class="space-y-3">
-          <p class="text-xs text-zinc-400">Define o introduce tu contraseña de administrador para gestionar funciones en este navegador.</p>
+          <p id="admin-login-hint" class="text-xs text-zinc-400">
+            Introduce la contraseña de administrador para acceder a usuarios, correos y nuevas funciones.
+          </p>
           <input id="admin-passcode-input" type="password" placeholder="Contraseña de administrador" class="h-11 w-full rounded-lg border border-zinc-800 bg-black px-3 text-sm text-white focus:border-red-600 focus:outline-none" />
           <div id="admin-error" class="hidden text-xs text-red-400"></div>
           <button type="button" onclick="unlockAdminPanel()" class="min-h-[42px] w-full rounded-lg bg-red-600 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer">
@@ -344,6 +394,10 @@
           </button>
         </div>
         <div id="admin-controls-box" class="hidden space-y-4 text-xs">
+          <div class="space-y-2">
+            <div class="font-semibold text-white">Usuarios registrados y correos (<span id="admin-users-count">0</span>)</div>
+            <div id="admin-users-list" class="max-h-44 overflow-y-auto eco-scroll divide-y divide-zinc-900 rounded-xl border border-zinc-800 bg-black"></div>
+          </div>
           <div class="divide-y divide-zinc-900 rounded-xl border border-zinc-800 bg-black px-4">
             <label class="flex items-center justify-between py-3">
               <span>Mensajes efímeros</span>
@@ -374,7 +428,8 @@
 
     <!-- ESCUDO ANTI-CAPTURAS EN NEGRO PURO -->
     <div id="shield-overlay" class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black px-6 text-center select-none">
-      <img src="/icons/logo-eco.jpg" alt="Eco" class="mb-6 h-14 w-auto object-contain opacity-95" />
+      <img src="/icons/logo-eco.jpg" alt="Eco" class="mb-6 h-14 w-auto object-contain opacity-95" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+      <div class="hidden mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D41B2C] font-display text-2xl font-bold text-white">e</div>
       <div id="shield-reason" class="text-sm font-medium text-red-500">Contenido protegido en Eco</div>
       <h2 class="mt-3 text-2xl font-semibold tracking-tight text-white">Vista protegida</h2>
       <p class="mt-2 max-w-md text-sm text-zinc-400">
@@ -385,27 +440,52 @@
       </button>
     </div>
 
+    <!-- BLOQUEO SIN CONEXIÓN (SOLO WI-FI O DATOS MÓVILES) -->
+    <div id="network-lock-overlay" class="hidden fixed inset-0 z-[9998] flex flex-col items-center justify-center bg-black px-6 text-center">
+      <img src="/icons/logo-eco.jpg" alt="Eco" class="mb-6 h-12 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+      <div class="hidden mb-6 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D41B2C] font-display text-xl font-bold text-white">e</div>
+      <div class="mb-3 text-xs font-semibold uppercase tracking-widest text-red-500">Sin conexión</div>
+      <h2 class="text-2xl font-bold tracking-tight text-white">Conexión a Wi-Fi o datos requerida</h2>
+      <p class="mt-2 max-w-md text-sm text-zinc-400">
+        Eco funciona únicamente conectado a Wi-Fi o datos móviles. Conéctate a internet para continuar.
+      </p>
+      <button type="button" id="retry-network-btn" onclick="verifyNetworkAccess()" class="mt-6 min-h-[44px] rounded-lg bg-red-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer">
+        Reintentar conexión
+      </button>
+    </div>
+
     <script>
-      if ('serviceWorker' in navigator) {
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
       }
 
       const USERS_KEY = 'eco_netlify_users';
       const CHATS_KEY = 'eco_netlify_chats';
+      const OUTBOX_KEY = 'eco_netlify_outbox';
       const ADMIN_KEY = 'eco_netlify_admin';
 
       let authTab = 'login';
+      let recoverMode = 'key';
       let recoverStep = 'request';
       let pendingRecovery = null;
+      let pendingRevealUser = null;
+      let pendingRevealKey = '';
       let currentUser = null;
       let peer = null;
+      let peerReady = false;
+      let peerReconnectTimer = null;
       let activeContact = null;
-      let activeConn = null;
+      let peerConns = {};
+      let peerConnectPromises = {};
+      let pendingPeerQueue = {};
       let activeMediaCall = null;
       let localStream = null;
       let incomingMediaCall = null;
       let pendingAttachment = null;
       let deferredPrompt = null;
+      let networkIsOnline = navigator.onLine;
+      let adminUnlocked = false;
+      const localBus = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('eco_p2p_local_bus') : null;
 
       let adminState = JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null') || {
         passcodeHash: null,
@@ -418,9 +498,72 @@
         deferredPrompt = e;
       });
 
+      function normalizeHandle(raw) {
+        return String(raw || '').trim().replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+      }
+
+      function randomBytes(len) {
+        const arr = new Uint8Array(len);
+        if (window.crypto && crypto.getRandomValues) {
+          crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        return arr;
+      }
+
+      function fallbackSha256(str) {
+        const bytes = new TextEncoder().encode(str);
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const l = bytes.length * 8;
+        const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+        const buf = new Uint8Array(paddedLen);
+        buf.set(bytes);
+        buf[bytes.length] = 0x80;
+        const dv = new DataView(buf.buffer);
+        dv.setUint32(paddedLen - 4, l >>> 0, false);
+        dv.setUint32(paddedLen - 8, Math.floor(l / 4294967296), false);
+        const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+        const W = new Uint32Array(64);
+        for (let off = 0; off < paddedLen; off += 64) {
+          for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(7, W[i - 15]) ^ rotr(18, W[i - 15]) ^ (W[i - 15] >>> 3);
+            const s1 = rotr(17, W[i - 2]) ^ rotr(19, W[i - 2]) ^ (W[i - 2] >>> 10);
+            W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+          }
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+            const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H = [a, b, c, d, e, f, g, h].map((v, idx) => (H[idx] + v) >>> 0);
+        }
+        return H.map((v) => v.toString(16).padStart(8, '0')).join('');
+      }
+
       async function sha256(text) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+        return fallbackSha256(text);
       }
 
       async function deriveKey(u1, u2) {
@@ -430,16 +573,114 @@
       }
 
       async function encryptMsg(plain, u1, u2) {
-        const key = await deriveKey(u1, u2);
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
-        return { iv: Array.from(iv), data: Array.from(new Uint8Array(cipher)) };
+        if (window.crypto && crypto.subtle) {
+          const key = await deriveKey(u1, u2);
+          const iv = randomBytes(12);
+          const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
+          return { mode: 'aes-gcm', iv: Array.from(iv), data: Array.from(new Uint8Array(cipher)) };
+        }
+        const bytes = Array.from(new TextEncoder().encode(plain));
+        return { mode: 'utf8', data: bytes };
       }
 
       async function decryptMsg(payload, u1, u2) {
-        const key = await deriveKey(u1, u2);
-        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(payload.iv) }, key, new Uint8Array(payload.data));
-        return new TextDecoder().decode(plain);
+        if (!payload) return '';
+        if (payload.mode === 'utf8') {
+          return new TextDecoder().decode(new Uint8Array(payload.data));
+        }
+        if (window.crypto && crypto.subtle && payload.iv) {
+          const key = await deriveKey(u1, u2);
+          const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(payload.iv) }, key, new Uint8Array(payload.data));
+          return new TextDecoder().decode(plain);
+        }
+        return '[Mensaje cifrado en otro entorno]';
+      }
+
+      function generateRecoveryKey() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const bytes = randomBytes(12);
+        let out = '';
+        for (let i = 0; i < bytes.length; i++) {
+          if (i > 0 && i % 4 === 0) out += '-';
+          out += chars[bytes[i] % chars.length];
+        }
+        return 'ECO-' + out;
+      }
+
+      function showRevealCard(userRec, recoveryKey, reason) {
+        pendingRevealUser = userRec;
+        pendingRevealKey = recoveryKey;
+        document.getElementById('auth-main-card').classList.add('hidden');
+        document.getElementById('recovery-reveal-card').classList.remove('hidden');
+        document.getElementById('reveal-title').textContent =
+          reason === 'recovered' ? 'Nueva clave generada para @' + userRec.handle : 'Bienvenido, @' + userRec.handle;
+        document.getElementById('reveal-desc').textContent =
+          reason === 'recovered'
+            ? 'Contraseña actualizada. Eco generó automáticamente esta nueva clave de respaldo:'
+            : 'Eco generó automáticamente esta clave de recuperación única. Guárdala en un lugar seguro:';
+        document.getElementById('reveal-key-value').textContent = recoveryKey;
+        document.getElementById('copy-reveal-btn').textContent = 'Copiar clave automática';
+      }
+
+      async function copyGeneratedKey() {
+        if (!pendingRevealKey) return;
+        await navigator.clipboard.writeText(pendingRevealKey).catch(() => {});
+        document.getElementById('copy-reveal-btn').textContent = 'Clave copiada';
+      }
+
+      function continueAfterReveal() {
+        if (!pendingRevealUser) return;
+        const u = pendingRevealUser;
+        pendingRevealUser = null;
+        pendingRevealKey = '';
+        document.getElementById('recovery-reveal-card').classList.add('hidden');
+        document.getElementById('auth-main-card').classList.remove('hidden');
+        enterApp(u);
+      }
+
+      function setRecoverMode(mode) {
+        recoverMode = mode;
+        recoverStep = 'request';
+        document.getElementById('rmode-key').className =
+          'min-h-[36px] rounded-md px-2 py-1 text-xs font-medium cursor-pointer ' +
+          (mode === 'key' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white');
+        document.getElementById('rmode-email').className =
+          'min-h-[36px] rounded-md px-2 py-1 text-xs font-medium cursor-pointer ' +
+          (mode === 'email' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white');
+        updateAuthFields();
+      }
+
+      function updateAuthFields() {
+        document.getElementById('auth-error').classList.add('hidden');
+        document.getElementById('auth-notice').classList.add('hidden');
+
+        const isRecover = authTab === 'recover';
+        const showHandle = !isRecover || recoverMode === 'key';
+        const showEmail = authTab === 'register' || (isRecover && recoverMode === 'email');
+        const showRecoveryKey = isRecover && recoverMode === 'key';
+        const showPassword = !isRecover || recoverMode === 'key';
+
+        document.getElementById('wrap-recover-mode').classList.toggle('hidden', !isRecover);
+        document.getElementById('wrap-handle').classList.toggle('hidden', !showHandle);
+        document.getElementById('eco-handle').required = showHandle;
+        document.getElementById('wrap-display').classList.toggle('hidden', authTab !== 'register');
+        document.getElementById('wrap-email').classList.toggle('hidden', !showEmail);
+        document.getElementById('eco-email').required = showEmail;
+        document.getElementById('wrap-recovery-key').classList.toggle('hidden', !showRecoveryKey);
+        document.getElementById('eco-recovery-key').required = showRecoveryKey;
+        document.getElementById('wrap-code').classList.add('hidden');
+        document.getElementById('wrap-password').classList.toggle('hidden', !showPassword);
+        document.getElementById('eco-pass').required = showPassword;
+
+        document.getElementById('password-label').textContent = isRecover ? 'Nueva contraseña' : 'Contraseña';
+        document.getElementById('auth-submit').textContent =
+          authTab === 'login'
+            ? 'Entrar a Eco'
+            : authTab === 'register'
+              ? 'Crear cuenta privada'
+              : recoverMode === 'key'
+                ? 'Restablecer con clave automática'
+                : 'Enviar código al correo';
       }
 
       function setAuthTab(tab) {
@@ -450,21 +691,7 @@
             'min-h-[40px] rounded-md px-2 py-1.5 text-xs font-medium cursor-pointer ' +
             (t === tab ? 'bg-red-600 text-white' : 'text-zinc-400 hover:text-white');
         });
-        document.getElementById('auth-error').classList.add('hidden');
-        document.getElementById('auth-notice').classList.add('hidden');
-
-        document.getElementById('wrap-handle').classList.toggle('hidden', tab === 'recover');
-        document.getElementById('eco-handle').required = tab !== 'recover';
-        document.getElementById('wrap-display').classList.toggle('hidden', tab !== 'register');
-        document.getElementById('wrap-email').classList.toggle('hidden', tab === 'login');
-        document.getElementById('eco-email').required = tab !== 'login';
-        document.getElementById('wrap-code').classList.add('hidden');
-        document.getElementById('wrap-password').classList.toggle('hidden', tab === 'recover');
-        document.getElementById('eco-pass').required = tab !== 'recover';
-
-        document.getElementById('password-label').textContent = tab === 'recover' ? 'Nueva contraseña' : 'Contraseña';
-        document.getElementById('auth-submit').textContent =
-          tab === 'login' ? 'Entrar a Eco' : tab === 'register' ? 'Crear cuenta privada' : 'Enviar código al correo';
+        updateAuthFields();
       }
 
       function showAuthError(msg) {
@@ -483,35 +710,52 @@
         e.preventDefault();
         document.getElementById('auth-error').classList.add('hidden');
         document.getElementById('auth-notice').classList.add('hidden');
+        if (!networkIsOnline) return showAuthError('Conéctate a Wi-Fi o datos móviles para continuar.');
 
         const users = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
-        const handle = document.getElementById('eco-handle').value.trim().replace(/^@+/, '').toLowerCase();
+        const handle = normalizeHandle(document.getElementById('eco-handle').value);
         const display = document.getElementById('eco-display').value.trim();
         const email = document.getElementById('eco-email').value.trim().toLowerCase();
+        const recoveryKeyInput = document.getElementById('eco-recovery-key').value.trim().toUpperCase();
         const pass = document.getElementById('eco-pass').value;
 
         if (authTab === 'login') {
           const rec = users[handle];
           if (!rec || rec.passwordHash !== (await sha256(handle + ':' + pass))) {
-            return showAuthError('Usuario @handle o contraseña incorrectos.');
+            return showAuthError('Usuario @usuario o contraseña incorrectos.');
           }
           return enterApp(rec);
         }
 
         if (authTab === 'register') {
-          if (!/^[a-z0-9_]{3,24}$/.test(handle)) return showAuthError('El usuario debe tener entre 3 y 24 caracteres válidos.');
+          if (!/^[a-z0-9_]{3,24}$/.test(handle)) return showAuthError('El usuario debe tener entre 3 y 24 letras, números o "_".');
           if (users[handle]) return showAuthError('El usuario @' + handle + ' ya está registrado.');
           if (!email.includes('@')) return showAuthError('Ingresa un correo electrónico válido.');
+          const autoKey = generateRecoveryKey();
           const rec = {
             handle,
             displayName: display || '@' + handle,
             recoveryEmail: email,
             passwordHash: await sha256(handle + ':' + pass),
+            recoveryKeyHash: await sha256(handle + ':' + autoKey),
             createdAt: Date.now()
           };
           users[handle] = rec;
           localStorage.setItem(USERS_KEY, JSON.stringify(users));
-          return enterApp(rec);
+          return showRevealCard(rec, autoKey, 'register');
+        }
+
+        if (recoverMode === 'key') {
+          const rec = users[handle];
+          if (!rec || !rec.recoveryKeyHash || rec.recoveryKeyHash !== (await sha256(handle + ':' + recoveryKeyInput))) {
+            return showAuthError('Clave de recuperación automática inválida para @' + handle + '.');
+          }
+          const nextKey = generateRecoveryKey();
+          rec.passwordHash = await sha256(handle + ':' + pass);
+          rec.recoveryKeyHash = await sha256(handle + ':' + nextKey);
+          users[handle] = rec;
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+          return showRevealCard(rec, nextKey, 'recovered');
         }
 
         if (recoverStep === 'request') {
@@ -522,9 +766,9 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, code, handle: matched.handle })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) return showAuthError(data.error || 'No se pudo enviar el correo de recuperación.');
+          }).catch(() => null);
+          const data = res ? await res.json().catch(() => ({})) : {};
+          if (!res || !res.ok) return showAuthError(data.error || 'No se pudo enviar el correo. Usa tu Clave automática.');
           pendingRecovery = { email, handle: matched.handle, code, expiresAt: Date.now() + 15 * 60 * 1000 };
           recoverStep = 'confirm';
           document.getElementById('wrap-code').classList.remove('hidden');
@@ -546,8 +790,22 @@
         return enterApp(rec);
       }
 
+      function loadOutbox() {
+        if (!currentUser) return {};
+        const all = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '{}');
+        return all[currentUser.handle] || {};
+      }
+
+      function saveOutbox() {
+        if (!currentUser) return;
+        const all = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '{}');
+        all[currentUser.handle] = pendingPeerQueue;
+        localStorage.setItem(OUTBOX_KEY, JSON.stringify(all));
+      }
+
       function enterApp(userRec) {
         currentUser = userRec;
+        pendingPeerQueue = loadOutbox();
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.remove('hidden');
         document.getElementById('user-display-name').textContent = userRec.displayName;
@@ -559,6 +817,7 @@
             id: 'welcome',
             from: userRec.handle,
             text: 'Tu espacio privado en Eco está activo. Aquí puedes guardar notas o activar mensajes efímeros.',
+            status: 'delivered',
             expiresAt: null,
             createdAt: Date.now()
           }];
@@ -566,35 +825,309 @@
         }
 
         initPeer(userRec.handle);
+        if (localBus) {
+          localBus.postMessage({ type: 'eco-hello', from: userRec.handle, to: '*' });
+        }
         applyFeatureFlags();
         renderChatList();
         selectChat('boveda');
       }
 
-      function initPeer(handle) {
-        if (peer) peer.destroy();
-        peer = new Peer('eco-p2p-' + handle);
-        peer.on('connection', (conn) => {
-          const sender = conn.peer.replace(/^eco-p2p-/, '');
-          conn.on('data', async (pkt) => {
-            let text = pkt.text || '';
-            if (pkt.encrypted) {
-              try { text = await decryptMsg(pkt.encrypted, currentUser.handle, sender); } catch { text = '[Cifrado]'; }
+      async function copyMyHandle() {
+        if (!currentUser) return;
+        await navigator.clipboard.writeText('@' + currentUser.handle).catch(() => {});
+        const btn = document.getElementById('copy-handle-btn');
+        btn.textContent = 'Copiado';
+        setTimeout(() => { btn.textContent = 'Copiar'; }, 1800);
+      }
+
+      function markMessageStatus(chatId, msgId, nextStatus) {
+        if (!currentUser) return;
+        const chats = getChats();
+        const list = chats[chatId];
+        if (!list) return;
+        let changed = false;
+        list.forEach((m) => {
+          if (m.id === msgId) {
+            if (nextStatus === 'delivered' || (nextStatus === 'sent' && m.status !== 'delivered')) {
+              m.status = nextStatus;
+              changed = true;
             }
-            pushMessage(sender, {
-              id: pkt.id || String(Date.now()),
-              from: sender,
-              text,
-              attachment: pkt.attachment || null,
-              expiresAt: pkt.ttl ? Date.now() + pkt.ttl * 1000 : null,
-              createdAt: Date.now()
-            });
+          }
+        });
+        if (changed) {
+          saveChats(chats);
+          if (activeContact === chatId) renderMessages();
+        }
+      }
+
+      async function handleIncomingPacket(fallbackSender, pkt) {
+        if (!currentUser || !pkt) return;
+        const sender = normalizeHandle(pkt.from || fallbackSender);
+        if (!sender || sender === currentUser.handle) return;
+
+        if (pkt.type === 'eco-ack') {
+          if (pendingPeerQueue[sender]) {
+            pendingPeerQueue[sender] = pendingPeerQueue[sender].filter((q) => q.id !== pkt.id);
+            if (pendingPeerQueue[sender].length === 0) delete pendingPeerQueue[sender];
+            saveOutbox();
+          }
+          markMessageStatus(sender, pkt.id, 'delivered');
+          return;
+        }
+
+        if (pkt.type === 'eco-hello') {
+          flushPeerQueue(sender);
+          if (activeContact === sender) {
+            document.getElementById('active-chat-subtitle').textContent = 'Canal directo P2P · Conectado';
+          }
+          return;
+        }
+
+        let text = pkt.text || '';
+        if (pkt.encrypted) {
+          try { text = await decryptMsg(pkt.encrypted, currentUser.handle, sender); } catch { text = '[Cifrado]'; }
+        }
+        pushMessage(sender, {
+          id: pkt.id || String(Date.now()),
+          from: sender,
+          text,
+          attachment: pkt.attachment || null,
+          expiresAt: pkt.ttl ? Date.now() + pkt.ttl * 1000 : null,
+          createdAt: Date.now()
+        });
+
+        const ackPkt = { type: 'eco-ack', id: pkt.id, from: currentUser.handle, to: sender };
+        const conn = peerConns[sender];
+        if (conn && conn.open) {
+          try { conn.send(ackPkt); } catch {}
+        }
+        if (localBus) {
+          localBus.postMessage(ackPkt);
+        }
+      }
+
+      if (localBus) {
+        localBus.onmessage = (ev) => {
+          const pkt = ev.data;
+          if (!currentUser || !pkt) return;
+          if (pkt.to === '*' && pkt.from && pkt.from !== currentUser.handle) {
+            flushPeerQueue(normalizeHandle(pkt.from));
+            return;
+          }
+          if (normalizeHandle(pkt.to) === currentUser.handle) {
+            handleIncomingPacket(pkt.from, pkt);
+          }
+        };
+      }
+
+      function registerPeerConnection(handle, conn) {
+        const clean = normalizeHandle(handle);
+        if (!clean) return;
+        const old = peerConns[clean];
+        if (old && old !== conn && !old.open) {
+          try { old.close(); } catch {}
+        }
+        peerConns[clean] = conn;
+
+        const onOpen = () => {
+          try { conn.send({ type: 'eco-hello', from: currentUser.handle }); } catch {}
+          flushPeerQueue(clean);
+          if (activeContact === clean) {
+            document.getElementById('active-chat-subtitle').textContent = 'Canal directo P2P · Conectado';
+          }
+        };
+
+        if (conn.open) {
+          onOpen();
+        } else {
+          conn.on('open', onOpen);
+        }
+
+        conn.on('data', (pkt) => handleIncomingPacket(clean, pkt));
+
+        const cleanup = () => {
+          if (peerConns[clean] === conn) delete peerConns[clean];
+          if (activeContact === clean) {
+            document.getElementById('active-chat-subtitle').textContent = 'Canal directo P2P · En espera';
+          }
+        };
+        conn.on('close', cleanup);
+        conn.on('error', cleanup);
+      }
+
+      function flushPeerQueue(handle) {
+        const clean = normalizeHandle(handle);
+        const q = pendingPeerQueue[clean];
+        if (!q || q.length === 0) return;
+
+        if (localBus) {
+          q.forEach((pkt) => {
+            localBus.postMessage(Object.assign({}, pkt, { to: clean }));
+          });
+        }
+
+        const conn = peerConns[clean];
+        if (!conn || !conn.open) return;
+        const remaining = [];
+        for (const pkt of q) {
+          try {
+            conn.send(pkt);
+            markMessageStatus(clean, pkt.id, 'sent');
+            remaining.push(pkt);
+          } catch {
+            remaining.push(pkt);
+          }
+        }
+        pendingPeerQueue[clean] = remaining;
+        saveOutbox();
+      }
+
+      setInterval(() => {
+        if (!currentUser || !peer || !peerReady || !networkIsOnline) return;
+        const targets = new Set([
+          ...Object.keys(pendingPeerQueue).filter((t) => pendingPeerQueue[t] && pendingPeerQueue[t].length > 0),
+          ...(activeContact && activeContact !== 'boveda' ? [activeContact] : [])
+        ]);
+        targets.forEach((target) => {
+          const existing = peerConns[target];
+          if (existing && existing.open) {
+            flushPeerQueue(target);
+          } else {
+            ensurePeerConnection(target);
+          }
+        });
+      }, 4500);
+
+      function ensurePeerConnection(handle) {
+        const clean = normalizeHandle(handle);
+        if (!peer || !peerReady || !clean || clean === 'boveda' || clean === currentUser?.handle) {
+          return Promise.resolve(null);
+        }
+        const existing = peerConns[clean];
+        if (existing && existing.open) return Promise.resolve(existing);
+        if (peerConnectPromises[clean]) return peerConnectPromises[clean];
+
+        const promise = new Promise((resolve) => {
+          let settled = false;
+          const finish = (res) => {
+            if (settled) return;
+            settled = true;
+            delete peerConnectPromises[clean];
+            resolve(res);
+          };
+
+          let conn;
+          try {
+            conn = peer.connect('eco-p2p-' + clean, { reliable: true, serialization: 'json' });
+          } catch {
+            return finish(null);
+          }
+
+          registerPeerConnection(clean, conn);
+          if (conn.open) return finish(conn);
+
+          const timer = setTimeout(() => {
+            if (!conn.open) {
+              try { conn.close(); } catch {}
+              if (peerConns[clean] === conn) delete peerConns[clean];
+              finish(null);
+            }
+          }, 4000);
+
+          conn.once('open', () => {
+            clearTimeout(timer);
+            finish(conn);
+          });
+          conn.once('error', () => {
+            clearTimeout(timer);
+            try { conn.close(); } catch {}
+            if (peerConns[clean] === conn) delete peerConns[clean];
+            finish(null);
           });
         });
+
+        peerConnectPromises[clean] = promise;
+        return promise;
+      }
+
+      function initPeer(handle) {
+        if (peerReconnectTimer) { clearTimeout(peerReconnectTimer); peerReconnectTimer = null; }
+        if (peer) { try { peer.destroy(); } catch {} }
+        peerReady = false;
+        peerConns = {};
+        peerConnectPromises = {};
+
+        const statusEl = document.getElementById('peer-self-status');
+        if (statusEl) statusEl.textContent = 'Conectando red P2P...';
+
+        peer = new Peer('eco-p2p-' + handle, {
+          debug: 0,
+          pingInterval: 5000,
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' },
+              { urls: 'stun:stun2.l.google.com:19302' },
+              { urls: 'stun:global.stun.twilio.com:3478' }
+            ]
+          }
+        });
+
+        peer.on('open', () => {
+          peerReady = true;
+          if (statusEl) statusEl.textContent = 'En línea P2P · Listo para recibir';
+          const contacts = new Set([
+            ...Object.keys(getChats()).filter((id) => id !== 'boveda'),
+            ...Object.keys(pendingPeerQueue)
+          ]);
+          contacts.forEach((c) => ensurePeerConnection(c));
+        });
+
+        peer.on('connection', (conn) => {
+          const sender = normalizeHandle(conn.peer.replace(/^eco-p2p-/, ''));
+          registerPeerConnection(sender, conn);
+        });
+
+        peer.on('disconnected', () => {
+          peerReady = false;
+          if (statusEl) statusEl.textContent = 'Reconectando señal P2P...';
+          setTimeout(() => {
+            if (peer && !peer.destroyed && networkIsOnline) {
+              try { peer.reconnect(); } catch {}
+            }
+          }, 1500);
+        });
+
+        peer.on('error', (err) => {
+          if (!err) return;
+          if (err.type === 'peer-unavailable') {
+            const m = String(err.message || '').match(/eco-p2p-([a-z0-9_]+)/i);
+            if (m && m[1]) {
+              const target = normalizeHandle(m[1]);
+              if (peerConns[target] && !peerConns[target].open) delete peerConns[target];
+              if (activeContact === target) {
+                document.getElementById('active-chat-subtitle').textContent = 'Esperando a que @' + target + ' se conecte...';
+              }
+            }
+            return;
+          }
+          if (err.type === 'unavailable-id' || err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
+            peerReady = false;
+            if (statusEl) statusEl.textContent = 'Reintentando red P2P...';
+            if (!peerReconnectTimer && currentUser && networkIsOnline) {
+              peerReconnectTimer = setTimeout(() => {
+                peerReconnectTimer = null;
+                if (currentUser) initPeer(currentUser.handle);
+              }, 3000);
+            }
+          }
+        });
+
         peer.on('call', (call) => {
           if (!adminState.features.calls) return call.close();
           incomingMediaCall = call;
-          document.getElementById('call-remote-label').textContent = '@' + call.peer.replace(/^eco-p2p-/, '');
+          document.getElementById('call-remote-label').textContent = '@' + normalizeHandle(call.peer.replace(/^eco-p2p-/, ''));
           document.getElementById('call-status-label').textContent = 'Llamada entrante...';
           document.getElementById('btn-accept-call').classList.remove('hidden');
           document.getElementById('call-modal').classList.remove('hidden');
@@ -615,18 +1148,34 @@
       function pushMessage(chatId, msg) {
         const chats = getChats();
         if (!chats[chatId]) chats[chatId] = [];
-        chats[chatId].push(msg);
-        saveChats(chats);
+        if (!chats[chatId].some((m) => m.id === msg.id)) {
+          chats[chatId].push(msg);
+          saveChats(chats);
+        }
         renderChatList();
         if (activeContact === chatId) renderMessages();
       }
 
-      function openNewChatModal() { document.getElementById('new-chat-modal').classList.remove('hidden'); }
+      function openNewChatModal() {
+        document.getElementById('new-chat-error').classList.add('hidden');
+        document.getElementById('new-chat-modal').classList.remove('hidden');
+      }
       function closeNewChatModal() { document.getElementById('new-chat-modal').classList.add('hidden'); }
 
       function createChatFromModal() {
-        const h = document.getElementById('new-chat-handle').value.trim().replace(/^@+/, '').toLowerCase();
-        if (!h || h === currentUser.handle) return;
+        const errEl = document.getElementById('new-chat-error');
+        errEl.classList.add('hidden');
+        const h = normalizeHandle(document.getElementById('new-chat-handle').value);
+        if (!h || h.length < 3) {
+          errEl.textContent = 'Ingresa un @usuario válido (mínimo 3 caracteres).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (h === currentUser.handle) {
+          errEl.textContent = 'Para notas propias usa Bóveda Privada.';
+          errEl.classList.remove('hidden');
+          return;
+        }
         document.getElementById('new-chat-handle').value = '';
         const chats = getChats();
         if (!chats[h]) { chats[h] = []; saveChats(chats); }
@@ -640,7 +1189,13 @@
         document.getElementById('active-chat').classList.remove('hidden');
         document.getElementById('active-chat').classList.add('flex');
         document.getElementById('active-chat-title').textContent = chatId === 'boveda' ? 'Bóveda Privada' : '@' + chatId;
-        document.getElementById('active-chat-subtitle').textContent = chatId === 'boveda' ? 'Bóveda personal cifrada' : 'Canal directo P2P';
+        const connOpen = chatId !== 'boveda' && peerConns[chatId] && peerConns[chatId].open;
+        document.getElementById('active-chat-subtitle').textContent =
+          chatId === 'boveda'
+            ? 'Bóveda personal cifrada'
+            : connOpen
+              ? 'Canal directo P2P · Conectado'
+              : 'Canal directo P2P · Conectando...';
 
         document.getElementById('sidebar-pane').classList.add('hidden', 'md:flex');
         document.getElementById('chat-pane').classList.remove('hidden');
@@ -651,8 +1206,11 @@
         document.getElementById('btn-call-video').classList.toggle('hidden', !isDirect);
 
         if (chatId !== 'boveda' && peer) {
-          if (activeConn) activeConn.close();
-          activeConn = peer.connect('eco-p2p-' + chatId);
+          ensurePeerConnection(chatId).then((c) => {
+            if (c && c.open && activeContact === chatId) {
+              document.getElementById('active-chat-subtitle').textContent = 'Canal directo P2P · Conectado';
+            }
+          });
         }
         renderChatList();
         renderMessages();
@@ -682,27 +1240,53 @@
 
       async function sendChatMessage(e) {
         e.preventDefault();
-        if (!activeContact) return;
+        if (!activeContact || !networkIsOnline) {
+          if (!networkIsOnline) verifyNetworkAccess();
+          return;
+        }
         const input = document.getElementById('message-input');
         const text = input.value.trim();
         if (!text && !pendingAttachment) return;
 
+        const msgId = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6);
         const ttl = adminState.features.ephemeral ? Number(document.getElementById('ephemeral-select').value || 0) : 0;
-        if (activeContact !== 'boveda' && activeConn && activeConn.open) {
-          const encrypted = text ? await encryptMsg(text, currentUser.handle, activeContact) : null;
-          activeConn.send({ id: String(Date.now()), encrypted, attachment: pendingAttachment, ttl });
-        }
+        const attachmentCopy = pendingAttachment;
 
         pushMessage(activeContact, {
-          id: String(Date.now()),
+          id: msgId,
           from: currentUser.handle,
           text,
-          attachment: pendingAttachment,
+          attachment: attachmentCopy,
+          status: activeContact === 'boveda' ? 'delivered' : 'queued',
           expiresAt: ttl ? Date.now() + ttl * 1000 : null,
           createdAt: Date.now()
         });
         input.value = '';
         clearPendingFile();
+
+        if (activeContact !== 'boveda') {
+          const target = activeContact;
+          const encrypted = text ? await encryptMsg(text, currentUser.handle, target) : null;
+          const pkt = { type: 'eco-msg', id: msgId, from: currentUser.handle, encrypted, attachment: attachmentCopy, ttl };
+
+          if (!pendingPeerQueue[target]) pendingPeerQueue[target] = [];
+          pendingPeerQueue[target].push(pkt);
+          saveOutbox();
+
+          if (localBus) {
+            localBus.postMessage(Object.assign({}, pkt, { to: target }));
+          }
+
+          const conn = await ensurePeerConnection(target);
+          if (conn && conn.open) {
+            flushPeerQueue(target);
+            if (activeContact === target) {
+              document.getElementById('active-chat-subtitle').textContent = 'Canal directo P2P · Conectado';
+            }
+          } else if (activeContact === target) {
+            document.getElementById('active-chat-subtitle').textContent = 'Esperando a que @' + target + ' se conecte...';
+          }
+        }
       }
 
       function renderChatList() {
@@ -716,7 +1300,17 @@
           btn.type = 'button';
           btn.onclick = () => selectChat(id);
           btn.className = 'flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left cursor-pointer ' + (activeContact === id ? 'bg-[#111115]' : 'hover:bg-zinc-950');
-          btn.innerHTML = `<div class="min-w-0 flex-1"><div class="truncate text-sm font-semibold text-white">${id === 'boveda' ? 'Bóveda Privada' : '@' + id}</div><div class="mt-0.5 truncate text-xs text-zinc-400">${last ? (last.text || 'Archivo adjunto') : 'Sin mensajes'}</div></div>`;
+          const wrap = document.createElement('div');
+          wrap.className = 'min-w-0 flex-1';
+          const title = document.createElement('div');
+          title.className = 'truncate text-sm font-semibold text-white';
+          title.textContent = id === 'boveda' ? 'Bóveda Privada' : '@' + id;
+          const preview = document.createElement('div');
+          preview.className = 'mt-0.5 truncate text-xs text-zinc-400';
+          preview.textContent = last ? (last.text || 'Archivo adjunto') : 'Sin mensajes';
+          wrap.appendChild(title);
+          wrap.appendChild(preview);
+          btn.appendChild(wrap);
           el.appendChild(btn);
         });
       }
@@ -758,6 +1352,12 @@
             p.textContent = m.text;
             box.appendChild(p);
           }
+          if (mine && activeContact !== 'boveda') {
+            const meta = document.createElement('div');
+            meta.className = 'mt-1 text-right font-mono text-[10px] opacity-80';
+            meta.textContent = m.status === 'delivered' ? '✓✓ Entregado' : m.status === 'sent' ? '✓ Enviado' : '⏳ En cola';
+            box.appendChild(meta);
+          }
           wrap.appendChild(box);
           feed.appendChild(wrap);
         });
@@ -767,7 +1367,7 @@
       setInterval(() => { if (currentUser && activeContact) renderMessages(); }, 2000);
 
       async function startP2PCall(type) {
-        if (!peer || !activeContact || activeContact === 'boveda') return;
+        if (!peer || !peerReady || !activeContact || activeContact === 'boveda') return;
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
         document.getElementById('local-video').srcObject = localStream;
         document.getElementById('call-remote-label').textContent = '@' + activeContact;
@@ -824,31 +1424,116 @@
         a.click();
       }
 
-      function openAdminModal() { document.getElementById('admin-modal').classList.remove('hidden'); }
+      function openAdminModal() {
+        document.getElementById('admin-modal').classList.remove('hidden');
+      }
       function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
 
-      async function unlockAdminPanel() {
-        const val = document.getElementById('admin-passcode-input').value.trim();
-        if (val.length < 4) return;
-        const hash = await sha256('admin:' + val);
-        if (!adminState.passcodeHash) {
-          adminState.passcodeHash = hash;
-          localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
-        } else if (adminState.passcodeHash !== hash) {
-          const err = document.getElementById('admin-error');
-          err.textContent = 'Contraseña incorrecta.';
-          err.classList.remove('hidden');
+      function lockAdminPanel() {
+        adminUnlocked = false;
+        document.getElementById('admin-passcode-input').value = '';
+        document.getElementById('admin-controls-box').classList.add('hidden');
+        document.getElementById('admin-lock-btn').classList.add('hidden');
+        document.getElementById('admin-login-box').classList.remove('hidden');
+        document.getElementById('admin-users-list').innerHTML = '';
+      }
+
+      function renderAdminUsers() {
+        const listEl = document.getElementById('admin-users-list');
+        const users = Object.values(JSON.parse(localStorage.getItem(USERS_KEY) || '{}'));
+        document.getElementById('admin-users-count').textContent = String(users.length);
+        listEl.innerHTML = '';
+        if (users.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'p-3 text-center text-zinc-500';
+          empty.textContent = 'No hay usuarios registrados.';
+          listEl.appendChild(empty);
           return;
         }
+        users.forEach((u) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-3 py-2.5';
+          const info = document.createElement('div');
+          const top = document.createElement('div');
+          top.className = 'font-mono font-semibold text-white';
+          top.textContent = '@' + u.handle + ' (' + u.displayName + ')';
+          const mail = document.createElement('div');
+          mail.className = 'font-mono text-zinc-400';
+          mail.textContent = u.recoveryEmail || 'Sin correo';
+          info.appendChild(top);
+          info.appendChild(mail);
+          row.appendChild(info);
+          listEl.appendChild(row);
+        });
+      }
+
+      function openAdminControls() {
+        adminUnlocked = true;
+        document.getElementById('admin-passcode-input').value = '';
         document.getElementById('admin-login-box').classList.add('hidden');
         document.getElementById('admin-controls-box').classList.remove('hidden');
+        document.getElementById('admin-lock-btn').classList.remove('hidden');
+        renderAdminUsers();
         document.getElementById('flag-ephemeral').checked = adminState.features.ephemeral;
         document.getElementById('flag-calls').checked = adminState.features.calls;
         document.getElementById('flag-shield').checked = adminState.features.shield;
         document.getElementById('flag-files').checked = adminState.features.files;
       }
 
+      async function unlockAdminPanel() {
+        const err = document.getElementById('admin-error');
+        err.classList.add('hidden');
+        const val = document.getElementById('admin-passcode-input').value.trim();
+        if (val.length < 4) return;
+
+        const netlifyRes = await fetch('/.netlify/functions/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: val })
+        }).catch(() => null);
+
+        if (netlifyRes && netlifyRes.status !== 404) {
+          const data = await netlifyRes.json().catch(() => ({}));
+          if (!netlifyRes.ok || !data.authorized) {
+            err.textContent = data.error || 'Contraseña de administrador incorrecta.';
+            err.classList.remove('hidden');
+            return;
+          }
+          return openAdminControls();
+        }
+
+        const apiRes = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: val })
+        }).catch(() => null);
+
+        if (apiRes && apiRes.status !== 404) {
+          const data = await apiRes.json().catch(() => ({}));
+          if (!apiRes.ok || !data.token) {
+            err.textContent = data.error || 'Contraseña de administrador incorrecta.';
+            err.classList.remove('hidden');
+            return;
+          }
+          return openAdminControls();
+        }
+
+        const h = await sha256('eco-admin:' + val);
+        if (!adminState.passcodeHash) {
+          adminState.passcodeHash = h;
+          localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
+          return openAdminControls();
+        }
+        if (adminState.passcodeHash !== h) {
+          err.textContent = 'Contraseña de administrador incorrecta.';
+          err.classList.remove('hidden');
+          return;
+        }
+        return openAdminControls();
+      }
+
       function saveFeatureFlags() {
+        if (!adminUnlocked) return;
         adminState.features = {
           ephemeral: document.getElementById('flag-ephemeral').checked,
           calls: document.getElementById('flag-calls').checked,
@@ -860,6 +1545,7 @@
       }
 
       function addCustomModule() {
+        if (!adminUnlocked) return;
         const name = document.getElementById('mod-name').value.trim();
         const text = document.getElementById('mod-text').value.trim();
         if (!name) return;
@@ -889,14 +1575,19 @@
         });
       }
 
-      function lockManualShield() {
-        document.getElementById('shield-reason').textContent = 'Pantalla bloqueada manualmente';
+      function lockManualShield(reason) {
+        document.getElementById('shield-reason').textContent = reason || 'Pantalla bloqueada manualmente';
         document.getElementById('shield-overlay').classList.remove('hidden');
       }
       function unlockShield() { document.getElementById('shield-overlay').classList.add('hidden'); }
 
       function logout() {
-        if (peer) peer.destroy();
+        if (peerReconnectTimer) { clearTimeout(peerReconnectTimer); peerReconnectTimer = null; }
+        if (peer) { try { peer.destroy(); } catch {} }
+        peer = null;
+        peerReady = false;
+        peerConns = {};
+        peerConnectPromises = {};
         currentUser = null;
         activeContact = null;
         document.getElementById('app-screen').classList.add('hidden');
@@ -904,11 +1595,62 @@
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden && currentUser && adminState.features.shield) lockManualShield();
+        if (document.hidden && currentUser && adminState.features.shield) lockManualShield('Cambio de ventana detectado');
+        if (!document.hidden) verifyNetworkAccess();
       });
       window.addEventListener('blur', () => {
-        if (currentUser && adminState.features.shield) lockManualShield();
+        if (currentUser && adminState.features.shield) lockManualShield('Ventana en segundo plano');
       });
+      window.addEventListener('keydown', (ev) => {
+        if (!currentUser || !adminState.features.shield) return;
+        const k = (ev.key || '').toLowerCase();
+        if (k === 'printscreen' || ((ev.metaKey || ev.ctrlKey) && ev.shiftKey && (k === '3' || k === '4' || k === '5' || k === 's'))) {
+          lockManualShield('Posible captura de pantalla detectada');
+        }
+      });
+
+      function setNetworkBlocked(blocked) {
+        networkIsOnline = !blocked;
+        const overlay = document.getElementById('network-lock-overlay');
+        if (overlay) overlay.classList.toggle('hidden', !blocked);
+      }
+
+      async function verifyNetworkAccess() {
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (!navigator.onLine || (conn && conn.type === 'none')) {
+          setNetworkBlocked(true);
+          return false;
+        }
+        const btn = document.getElementById('retry-network-btn');
+        if (btn) btn.textContent = 'Verificando conexión...';
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 4500);
+          await fetch('https://0.peerjs.com', { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(t);
+          const ok = navigator.onLine;
+          setNetworkBlocked(!ok);
+          if (ok && currentUser && (!peer || peer.destroyed)) {
+            initPeer(currentUser.handle);
+          }
+          return ok;
+        } catch {
+          setNetworkBlocked(true);
+          return false;
+        } finally {
+          if (btn) btn.textContent = 'Reintentar conexión';
+        }
+      }
+
+      window.addEventListener('online', verifyNetworkAccess);
+      window.addEventListener('offline', () => setNetworkBlocked(true));
+      if (navigator.connection && navigator.connection.addEventListener) {
+        navigator.connection.addEventListener('change', verifyNetworkAccess);
+      }
+      verifyNetworkAccess();
+      setInterval(() => {
+        if (document.visibilityState === 'visible') verifyNetworkAccess();
+      }, 15000);
     </script>
   </body>
 </html>
